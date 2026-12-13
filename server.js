@@ -20,10 +20,18 @@ process.env.CRON_SECRET ||= secretFile(".cron-secret");
 process.env.DATABASE_URL ||= "file:" + path.join(DATA_DIR, "prod.db").replace(/\\/g, "/");
 process.env.NODE_ENV = "production";
 
+// Run Prisma through node (works even where node_modules/.bin is not executable)
+function prisma(...args) {
+  execFileSync(process.execPath, [require.resolve("prisma/build/index.js"), ...args], { cwd: __dirname, env: process.env, stdio: "inherit" });
+}
 try {
-  execFileSync(process.execPath, [require.resolve("prisma/build/index.js"), "db", "push", "--skip-generate"], {
-    cwd: __dirname, env: process.env, stdio: "inherit",
-  });
+  const generated = path.join(path.dirname(require.resolve("prisma/package.json")), "..", ".prisma", "client", "schema.prisma");
+  if (!fs.existsSync(generated)) prisma("generate");
+} catch (e) {
+  console.error("Prisma generate failed:", e.message);
+}
+try {
+  prisma("db", "push", "--skip-generate");
 } catch (e) {
   console.error("Database setup failed:", e.message);
 }
