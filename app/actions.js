@@ -8,7 +8,8 @@ import { createSession, destroySession, requireUser, requireSuperAdmin } from "@
 import { createOrder } from "@/lib/orders";
 import { bookParcel, syncParcel } from "@/lib/couriers";
 import { notifyOrder } from "@/lib/sms";
-import { PLANS } from "@/lib/plans";
+import { storePackage } from "@/lib/plans";
+import { getPlatform } from "@/lib/platform";
 
 const back = (path, key, msg) => redirect(`${path}${path.includes("?") ? "&" : "?"}${key}=${encodeURIComponent(msg)}`);
 const newApiKey = () => "ef_" + crypto.randomBytes(20).toString("hex");
@@ -19,6 +20,7 @@ export async function signup(fd) {
   const password = String(fd.get("password") || "");
   const name = String(fd.get("name") || "").trim();
   const storeName = String(fd.get("storeName") || "").trim();
+  if (!(await getPlatform()).allowSignup) back("/signup", "err", "নতুন সাইনআপ বন্ধ আছে। অ্যাকাউন্টের জন্য অ্যাডমিনের সাথে যোগাযোগ করুন।");
   if (!email || password.length < 6 || !name || !storeName) back("/signup", "err", "সব ঘর পূরণ করুন (পাসওয়ার্ড কমপক্ষে ৬ অক্ষর)");
   if (await db.user.findUnique({ where: { email } })) back("/signup", "err", "এই ইমেইলে আগেই অ্যাকাউন্ট আছে");
   const store = await db.store.create({ data: { name: storeName, phone: String(fd.get("phone") || ""), apiKey: newApiKey() } });
@@ -37,7 +39,7 @@ export async function login(fd) {
   const user = await db.user.findUnique({ where: { email } });
   if (!user || !(await bcrypt.compare(String(fd.get("password") || ""), user.passwordHash))) back("/login", "err", "ইমেইল বা পাসওয়ার্ড ভুল");
   await createSession(user.id);
-  redirect("/dashboard");
+  redirect(user.isSuperAdmin ? "/admin" : "/dashboard");
 }
 
 export async function logout() {
@@ -121,7 +123,7 @@ export async function bulkAction(fd) {
 /* ---------- settings ---------- */
 const TEXT_FIELDS = ["name", "phone", "defaultCourier", "steadfastKey", "steadfastSecret", "pathaoClientId", "pathaoClientSecret",
   "pathaoUsername", "pathaoPassword", "pathaoStoreId", "redxToken", "redxAreaId", "redxAreaName",
-  "smsProvider", "smsApiKey", "smsSenderId", "tplPlaced", "tplConfirmed", "tplShipped"];
+  "tplPlaced", "tplConfirmed", "tplShipped"];
 const BOOL_FIELDS = ["smsOnPlaced", "smsOnConfirmed", "smsOnShipped", "autoHoldRisky"];
 
 export async function saveSettings(fd) {
@@ -148,7 +150,7 @@ export async function addStaff(fd) {
   if (u.role !== "OWNER") back("/settings", "err", "শুধু মালিক স্টাফ যোগ করতে পারবেন");
   const email = String(fd.get("email") || "").trim().toLowerCase();
   const password = String(fd.get("password") || "");
-  const limit = PLANS[u.store.plan]?.staff || 1;
+  const limit = (await storePackage(u.store)).staffLimit;
   const count = await db.user.count({ where: { storeId: u.storeId } });
   if (count >= limit) back("/settings", "err", `আপনার প্ল্যানে সর্বোচ্চ ${limit} জন ইউজার`);
   if (!email || password.length < 6) back("/settings", "err", "ইমেইল ও কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন");
@@ -157,25 +159,22 @@ export async function addStaff(fd) {
   back("/settings", "ok", "স্টাফ যোগ হয়েছে");
 }
 
-/* ---------- billing ---------- */
+/* ---------- billing (seller) ---------- */
 export async function requestPayment(fd) {
   const u = await requireUser();
-  const plan = String(fd.get("plan"));
+  const pkg = await db.package.findFirst({ where: { id: String(fd.get("packageId")), active: true } });
   const trxId = String(fd.get("trxId") || "").trim();
-  if (!PLANS[plan] || plan === "FREE" || !trxId) back("/billing", "err", "প্ল্যান ও ট্রানজেকশন আইডি দিন");
-  await db.paymentRequest.create({ data: { storeId: u.storeId, plan, amount: PLANS[plan].price, method: String(fd.get("method") || "BKASH"), trxId } });
-  back("/billing", "ok", "পেমেন্ট রিকোয়েস্ট পাঠানো হয়েছে। যাচাইয়ের পর প্ল্যান চালু হবে।");
+  if (!pkg || pkg.price <= 0 || !trxId) back("/billing", "err", "প্যাকেজ ও ট্রানজেকশন আইডি দিন");
+  await db.paymentRequest.create({ data: { storeId: u.storeId, plan: pkg.id, amount: pkg.price, method: String(fd.get("method") || "BKASH"), trxId } });
+  back("/billing", "ok", "পেমেন্ট রিকোয়েস্ট পাঠানো হয়েছে। অ্যাডমিন যাচাই করলে প্যাকেজ চালু হবে।");
 }
 
-export async function reviewPayment(fd) {
-  await requireSuperAdmin();
-  const p = await db.paymentRequest.findUnique({ where: { id: String(fd.get("id")) }, include: { store: true } });
-  if (!p || p.status !== "PENDING") return;
-  const approve = fd.get("decision") === "approve";
-  await db.paymentRequest.update({ where: { id: p.id }, data: { status: approve ? "APPROVED" : "REJECTED" } });
-  if (approve) {
-    const base = p.store.plan === p.plan && p.store.planExpiresAt && p.store.planExpiresAt > new Date() ? p.store.planExpiresAt : new Date();
-    await db.store.update({ where: { id: p.storeId }, data: { plan: p.plan, planExpiresAt: new Date(base.getTime() + 30 * 86400000) } });
-  }
-  revalidatePath("/admin");
+export async function requestSms(fd) {
+  const u = await requireUser();
+  const smsCount = Math.floor(Number(fd.get("smsCount") || 0));
+  const trxId = String(fd.get("trxId") || "").trim();
+  if (smsCount < 100 || !trxId) back("/billing", "err", "কমপক্ষে ১০০টি SMS ও ট্রানজেকশন আইডি দিন");
+  const { smsRate } = await getPlatform();
+  await db.smsRequest.create({ data: { storeId: u.storeId, smsCount, amount: Math.ceil(smsCount * smsRate), method: String(fd.get("method") || "BKASH"), trxId } });
+  back("/billing", "ok", "SMS রিকোয়েস্ট পাঠানো হয়েছে। অ্যাডমিন approve করলে ব্যালেন্স যোগ হবে।");
 }

@@ -1,8 +1,12 @@
 import Link from "next/link";
 import { signup } from "@/app/actions";
 import { Flash } from "@/components/ui";
+import { getPlatform } from "@/lib/platform";
+export const dynamic = "force-dynamic";
 export default async function Signup({ searchParams }) {
   const sp = await searchParams;
+  if (!(await getPlatform()).allowSignup)
+    return <div className="auth card"><h2>সাইনআপ বন্ধ</h2><p>নতুন অ্যাকাউন্টের জন্য অ্যাডমিনের সাথে যোগাযোগ করুন।</p><p><Link href="/login">লগইন</Link></p></div>;
   return (
     <div className="auth card">
       <h2>ফ্রি অ্যাকাউন্ট খুলুন</h2>
