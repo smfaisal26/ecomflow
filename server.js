@@ -29,7 +29,9 @@ function prisma(...args) {
 }
 try {
   const generated = path.join(path.dirname(require.resolve("prisma/package.json")), "..", ".prisma", "client", "schema.prisma");
-  if (!fs.existsSync(generated)) prisma("generate");
+  const current = fs.readFileSync(path.join(__dirname, "prisma", "schema.prisma"), "utf8");
+  // Regenerate when the client is missing or was generated from an older schema
+  if (!fs.existsSync(generated) || fs.readFileSync(generated, "utf8") !== current) prisma("generate");
 } catch (e) {
   console.error("Prisma generate failed:", e.message);
 }
