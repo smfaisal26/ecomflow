@@ -5,6 +5,8 @@ import bcrypt from "bcryptjs";
 import crypto from "crypto";
 import { db } from "@/lib/db";
 import { requireSuperAdmin } from "@/lib/auth";
+import { gatewayUrl, callGateway, smsReady } from "@/lib/sms";
+import { normalizePhone, isValidBdPhone } from "@/lib/phone";
 
 const back = (path, key, msg) => redirect(`${path}${path.includes("?") ? "&" : "?"}${key}=${encodeURIComponent(msg)}`);
 const str = (fd, k) => String(fd.get(k) ?? "").trim();
@@ -86,10 +88,14 @@ export async function savePackage(fd) {
 export async function savePlatform(fd) {
   await requireSuperAdmin();
   const data = {
-    smsProvider: str(fd, "smsProvider") || "TEST", smsApiKey: str(fd, "smsApiKey") || null, smsSenderId: str(fd, "smsSenderId") || null,
+    smsProvider: str(fd, "smsProvider") === "CUSTOM" ? "CUSTOM" : "TEST", smsApiKey: str(fd, "smsApiKey") || null, smsSenderId: str(fd, "smsSenderId") || null,
+    smsUrl: str(fd, "smsUrl") || null, smsMethod: str(fd, "smsMethod") === "POST" ? "POST" : "GET",
+    smsSuccess: str(fd, "smsSuccess") || null, smsBalanceUrl: str(fd, "smsBalanceUrl") || null,
     smsRate: Math.max(0, num(fd, "smsRate", 0.5)), bkashNumber: str(fd, "bkashNumber") || null, nagadNumber: str(fd, "nagadNumber") || null,
     allowSignup: fd.get("allowSignup") === "on",
   };
+  for (const u of [data.smsUrl, data.smsBalanceUrl]) if (u && !/^https?:\/\//i.test(u)) back("/admin/settings", "err", "API URL অবশ্যই http:// বা https:// দিয়ে শুরু হবে");
+  if (data.smsProvider === "CUSTOM" && !data.smsUrl) back("/admin/settings", "err", "Custom API চালু করতে SMS পাঠানোর URL দিন");
   await db.platformSetting.upsert({ where: { id: "main" }, update: data, create: { id: "main", ...data } });
   back("/admin/settings", "ok", "সেটিংস সেভ হয়েছে");
 }
@@ -97,13 +103,24 @@ export async function savePlatform(fd) {
 export async function checkSmsBalance() {
   await requireSuperAdmin();
   const p = await db.platformSetting.findUnique({ where: { id: "main" } });
-  if (!p?.smsApiKey) back("/admin/settings", "err", "আগে SMS API key দিন");
+  if (!p?.smsBalanceUrl) back("/admin/settings", "err", "আগে ব্যালেন্স চেকের URL দিন");
   let msg;
   try {
-    const r = await fetch(`http://bulksmsbd.net/api/getBalanceApi?api_key=${encodeURIComponent(p.smsApiKey)}`, { cache: "no-store" });
-    msg = "BulkSMSBD ব্যালেন্স: " + (await r.text()).slice(0, 200);
+    const r = await fetch(gatewayUrl(p.smsBalanceUrl, p), { cache: "no-store" });
+    msg = "গেটওয়ে উত্তর: " + (await r.text()).slice(0, 200);
   } catch (e) { msg = "ব্যালেন্স চেক ব্যর্থ: " + e.message; }
   back("/admin/settings", "ok", msg);
+}
+
+// Send one SMS to check the gateway setup. Does not use any company's balance.
+export async function sendTestSms(fd) {
+  await requireSuperAdmin();
+  const p = await db.platformSetting.findUnique({ where: { id: "main" } });
+  if (!p || !smsReady(p)) back("/admin/settings", "err", "আগে Custom API চালু করে URL সেভ করুন");
+  const phone = normalizePhone(str(fd, "phone"));
+  if (!isValidBdPhone(phone)) back("/admin/settings", "err", "সঠিক মোবাইল নম্বর দিন (01XXXXXXXXX)");
+  const { ok, response } = await callGateway(p, phone, str(fd, "message") || "EcomFlow test SMS");
+  back("/admin/settings", ok ? "ok" : "err", (ok ? "টেস্ট SMS পাঠানো হয়েছে। " : "টেস্ট SMS ব্যর্থ। ") + response.slice(0, 250));
 }
 
 /* ---------- requests ---------- */
