@@ -1,4 +1,5 @@
 import Link from "next/link";
+import SideNav from "@/components/SideNav";
 import { requireSuperAdmin } from "@/lib/auth";
 import { logout } from "@/app/actions";
 import { db } from "@/lib/db";
@@ -11,8 +12,7 @@ export default async function AdminLayout({ children }) {
   const pending = pay + sms;
   return (
     <div className="shell">
-      <aside className="side" style={{ background: "#1e1b4b" }}>
-        <div className="logo">👑 EcomFlow Admin</div>
+      <SideNav logo="👑 EcomFlow Admin" bg="#1e1b4b">
         <Link href="/admin">📊 ওভারভিউ</Link>
         <Link href="/admin/companies">🏢 কোম্পানি</Link>
         <Link href="/admin/packages">📦 সাবস্ক্রিপশন প্যাকেজ</Link>
@@ -22,7 +22,7 @@ export default async function AdminLayout({ children }) {
           সুপার অ্যাডমিন<br />{u.email}
           <form action={logout}><button className="btn sec sm" style={{ marginTop: 8 }}>লগআউট</button></form>
         </div>
-      </aside>
+      </SideNav>
       <main>{children}</main>
     </div>
   );
