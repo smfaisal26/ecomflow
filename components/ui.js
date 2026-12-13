@@ -9,4 +9,4 @@ export const Flash = ({ sp }) => (
   </>
 );
 export const tk = (n) => "৳" + Number(n || 0).toLocaleString("en-IN");
-export const dt = (d) => new Date(d).toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+export const dt = (d) => new Date(d).toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Dhaka" });

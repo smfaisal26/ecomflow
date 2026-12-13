@@ -1,3 +1,4 @@
+import { requireSuperAdmin } from "@/lib/auth";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { companyWhere, packageNames } from "@/lib/admin";
@@ -6,6 +7,7 @@ import { createCompany } from "@/app/admin-actions";
 import { Flash, dt } from "@/components/ui";
 export const dynamic = "force-dynamic";
 export default async function Companies({ searchParams }) {
+  await requireSuperAdmin();
   const sp = await searchParams;
   const q = (sp.q || "").trim();
   const [stores, pkgs, names] = await Promise.all([

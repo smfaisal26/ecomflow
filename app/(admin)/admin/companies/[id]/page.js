@@ -1,3 +1,4 @@
+import { requireSuperAdmin } from "@/lib/auth";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
@@ -6,6 +7,7 @@ import { updateCompany, adjustSmsBalance, resetUserPassword } from "@/app/admin-
 import { Flash, tk, dt } from "@/components/ui";
 export const dynamic = "force-dynamic";
 export default async function Company({ params, searchParams }) {
+  await requireSuperAdmin();
   const { id } = await params; const sp = await searchParams;
   const s = await db.store.findUnique({ where: { id }, include: { users: { orderBy: { createdAt: "asc" } } } });
   if (!s || s.users.some((u) => u.isSuperAdmin)) notFound();
@@ -18,7 +20,7 @@ export default async function Company({ params, searchParams }) {
     db.smsRequest.findMany({ where: { storeId: id }, orderBy: { createdAt: "desc" }, take: 10 }),
   ]);
   const names = Object.fromEntries(pkgs.map((p) => [p.id, p.name]));
-  const exp = s.planExpiresAt ? new Date(s.planExpiresAt).toISOString().slice(0, 10) : "";
+  const exp = s.planExpiresAt ? new Date(new Date(s.planExpiresAt).getTime() + 6 * 3600 * 1000).toISOString().slice(0, 10) : "";
   return (
     <>
       <div className="top"><h1>{s.name} {s.active ? <span className="badge r-LOW">চালু</span> : <span className="badge r-HIGH">বন্ধ</span>}</h1><Link href="/admin/companies" className="btn sec">← সব কোম্পানি</Link></div>

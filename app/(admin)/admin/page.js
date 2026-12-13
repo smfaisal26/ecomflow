@@ -1,3 +1,4 @@
+import { requireSuperAdmin } from "@/lib/auth";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { companyWhere, packageNames } from "@/lib/admin";
@@ -5,6 +6,7 @@ import { ensurePackages, monthStart } from "@/lib/plans";
 import { tk, dt } from "@/components/ui";
 export const dynamic = "force-dynamic";
 export default async function AdminHome() {
+  await requireSuperAdmin();
   await ensurePackages();
   const now = new Date();
   const [companies, paid, inactive, monthOrders, payPending, smsPending, revenue, smsRevenue, recent, names] = await Promise.all([
