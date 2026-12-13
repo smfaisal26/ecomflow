@@ -35,6 +35,7 @@ export default async function Settings({ searchParams }) {
         <p><button className="btn">সেভ</button></p>
       </form>
 
+      {u.role !== "OWNER" ? <p className="mute card">কুরিয়ার, SMS ও API সেটিংস শুধু মালিক দেখতে ও বদলাতে পারবেন।</p> : <>
       <form action={saveSettings} className="card">
         <input type="hidden" name="section" value="courier" />
         <h3>🚚 কুরিয়ার</h3>
@@ -92,6 +93,7 @@ Content-Type: application/json
   "totalAmount": 1200, "codAmount": 1200 }`}</pre>
         <p className="mute">ফ্রড চেক API: <code>GET {base}/api/v1/fraud?phone=01712345678</code> (একই X-API-Key হেডার)</p>
       </div>
+      </>}
 
       <div className="card">
         <h3>👥 টিম</h3>

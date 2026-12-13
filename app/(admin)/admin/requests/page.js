@@ -1,3 +1,4 @@
+import { requireSuperAdmin } from "@/lib/auth";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { reviewPayment, reviewSmsRequest } from "@/app/admin-actions";
@@ -11,6 +12,7 @@ const Decide = ({ id, action }) => (
   </div>
 );
 export default async function Requests() {
+  await requireSuperAdmin();
   const [smsPending, payPending, history, names] = await Promise.all([
     db.smsRequest.findMany({ where: { status: "PENDING" }, include: { store: true }, orderBy: { createdAt: "asc" } }),
     db.paymentRequest.findMany({ where: { status: "PENDING" }, include: { store: true }, orderBy: { createdAt: "asc" } }),

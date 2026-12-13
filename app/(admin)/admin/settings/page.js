@@ -1,8 +1,10 @@
+import { requireSuperAdmin } from "@/lib/auth";
 import { getPlatform } from "@/lib/platform";
 import { savePlatform, checkSmsBalance } from "@/app/admin-actions";
 import { Flash } from "@/components/ui";
 export const dynamic = "force-dynamic";
 export default async function AdminSettings({ searchParams }) {
+  await requireSuperAdmin();
   const sp = await searchParams;
   const p = await getPlatform();
   return (

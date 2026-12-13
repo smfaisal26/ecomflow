@@ -1,5 +1,7 @@
+import { requireSuperAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { listPackages } from "@/lib/plans";
+import { companyWhere } from "@/lib/admin";
 import { savePackage } from "@/app/admin-actions";
 import { Flash, tk } from "@/components/ui";
 export const dynamic = "force-dynamic";
@@ -30,10 +32,14 @@ function PackageForm({ p }) {
 }
 
 export default async function Packages({ searchParams }) {
+  await requireSuperAdmin();
   const sp = await searchParams;
   const pkgs = await listPackages({ all: true });
-  const usage = await db.store.groupBy({ by: ["plan"], _count: true });
-  const used = Object.fromEntries(usage.map((u) => [u.plan, u._count]));
+  const usage = await db.store.groupBy({ by: ["plan"], where: companyWhere, _count: true });
+  const used = {};
+  const def = pkgs.find((p) => p.isDefault) || pkgs[0];
+  // Companies on "FREE" or a deleted package are on the default package
+  for (const u of usage) { const k = pkgs.some((p) => p.id === u.plan) ? u.plan : def?.id; used[k] = (used[k] || 0) + u._count; }
   return (
     <>
       <div className="top"><h1>সাবস্ক্রিপশন প্যাকেজ</h1></div>

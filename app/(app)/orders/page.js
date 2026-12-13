@@ -11,7 +11,7 @@ export default async function Orders({ searchParams }) {
   const status = sp.status || "";
   const q = (sp.q || "").trim();
   const where = { storeId: u.storeId, ...(status ? { status } : {}),
-    ...(q ? { OR: [{ phone: { contains: q } }, { customerName: { contains: q } }, ...(Number(q) ? [{ orderNo: Number(q) }] : [])] } : {}) };
+    ...(q ? { OR: [{ phone: { contains: q } }, { customerName: { contains: q } }, ...(/^\d{1,9}$/.test(q) ? [{ orderNo: Number(q) }] : [])] } : {}) };
   const orders = await db.order.findMany({ where, orderBy: { createdAt: "desc" }, take: 200 });
   const ret = `/orders?status=${status}&q=${encodeURIComponent(q)}`;
   return (
