@@ -1,0 +1,17 @@
+{
+  "/_not-found/page": "app/_not-found/page.js",
+  "/api/cron/sync/route": "app/api/cron/sync/route.js",
+  "/api/v1/fraud/route": "app/api/v1/fraud/route.js",
+  "/api/v1/orders/route": "app/api/v1/orders/route.js",
+  "/(auth)/login/page": "app/(auth)/login/page.js",
+  "/(auth)/signup/page": "app/(auth)/signup/page.js",
+  "/page": "app/page.js",
+  "/(app)/orders/new/page": "app/(app)/orders/new/page.js",
+  "/(app)/dashboard/page": "app/(app)/dashboard/page.js",
+  "/(app)/billing/page": "app/(app)/billing/page.js",
+  "/(app)/admin/page": "app/(app)/admin/page.js",
+  "/(app)/fraud/page": "app/(app)/fraud/page.js",
+  "/(app)/orders/[id]/page": "app/(app)/orders/[id]/page.js",
+  "/(app)/settings/page": "app/(app)/settings/page.js",
+  "/(app)/orders/page": "app/(app)/orders/page.js"
+}
