@@ -61,7 +61,29 @@ async function promoteSuperAdmin() {
   }
 }
 
-promoteSuperAdmin().then(() => app.prepare()).then(() => {
+// One-time cleanup: an early version could create the default packages twice.
+// Keep one per name; delete extra copies that no company or payment uses.
+async function dedupeDefaultPackages() {
+  const { PrismaClient } = require("@prisma/client");
+  const db = new PrismaClient();
+  try {
+    const pkgs = await db.package.findMany({ where: { name: { in: ["Free", "Starter", "Pro"] } }, orderBy: { createdAt: "asc" } });
+    const byName = {};
+    for (const p of pkgs) (byName[p.name] ||= []).push(p);
+    for (const list of Object.values(byName)) {
+      for (const p of list.slice(1)) {
+        const used = (await db.store.count({ where: { plan: p.id } })) + (await db.paymentRequest.count({ where: { plan: p.id } }));
+        if (!used) { await db.package.delete({ where: { id: p.id } }); console.error("Removed duplicate package", p.name); }
+      }
+    }
+  } catch (e) {
+    console.error("Package cleanup failed:", e.message);
+  } finally {
+    await db.$disconnect();
+  }
+}
+
+promoteSuperAdmin().then(dedupeDefaultPackages).then(() => app.prepare()).then(() => {
   createServer((req, res) => handle(req, res)).listen(process.env.PORT || 3000, () => {
     console.log("EcomFlow running on port " + (process.env.PORT || 3000));
   });
