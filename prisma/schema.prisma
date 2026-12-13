@@ -35,7 +35,7 @@ model Store {
   redxAreaId     String?
   redxAreaName   String?
   // sms
-  smsProvider    String    @default("TEST") // TEST | BULKSMSBD
+  smsProvider    String    @default("TEST") // unused (SMS gateway is platform-wide)
   smsApiKey      String?
   smsSenderId    String?
   smsOnPlaced    Boolean   @default(true)
@@ -71,9 +71,13 @@ model Package {
 
 model PlatformSetting {
   id           String  @id @default("main")
-  smsProvider  String  @default("TEST") // TEST | BULKSMSBD
+  smsProvider  String  @default("TEST") // TEST | CUSTOM
   smsApiKey    String?
   smsSenderId  String?
+  smsUrl       String? // send URL with {api_key} {sender_id} {number} {message}
+  smsMethod    String  @default("GET") // GET | POST
+  smsSuccess   String? // text in the response that means "sent"; empty = HTTP 200
+  smsBalanceUrl String? // optional balance check URL with {api_key}
   smsRate      Float   @default(0.5) // price per SMS (BDT) charged to sellers
   bkashNumber  String?
   nagadNumber  String?
