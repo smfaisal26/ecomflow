@@ -14,7 +14,9 @@ model Store {
   id             String    @id @default(cuid())
   name           String
   phone          String?
-  plan           String    @default("FREE") // FREE | STARTER | PRO
+  plan           String    @default("FREE") // Package id; "FREE" or unknown = default package
+  active         Boolean   @default(true)
+  smsBalance     Int       @default(0)
   planExpiresAt  DateTime?
   apiKey         String    @unique
   orderSeq       Int       @default(1000)
@@ -49,6 +51,45 @@ model Store {
   orders         Order[]
   smsLogs        SmsLog[]
   payments       PaymentRequest[]
+  smsRequests    SmsRequest[]
+}
+
+model Package {
+  id           String   @id @default(cuid())
+  name         String
+  price        Float
+  durationDays Int      @default(30)
+  orderLimit   Int
+  staffLimit   Int      @default(1)
+  smsBonus     Int      @default(0) // free SMS added when this package is approved
+  features     String?
+  active       Boolean  @default(true)
+  isDefault    Boolean  @default(false) // given to companies with no/expired package
+  sort         Int      @default(0)
+  createdAt    DateTime @default(now())
+}
+
+model PlatformSetting {
+  id           String  @id @default("main")
+  smsProvider  String  @default("TEST") // TEST | BULKSMSBD
+  smsApiKey    String?
+  smsSenderId  String?
+  smsRate      Float   @default(0.5) // price per SMS (BDT) charged to sellers
+  bkashNumber  String?
+  nagadNumber  String?
+  allowSignup  Boolean @default(true)
+}
+
+model SmsRequest {
+  id        String   @id @default(cuid())
+  storeId   String
+  store     Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  smsCount  Int
+  amount    Float
+  method    String
+  trxId     String
+  status    String   @default("PENDING") // PENDING | APPROVED | REJECTED
+  createdAt DateTime @default(now())
 }
 
 model User {
@@ -109,7 +150,7 @@ model PaymentRequest {
   id        String   @id @default(cuid())
   storeId   String
   store     Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  plan      String
+  plan      String   // Package id
   amount    Float
   method    String   // BKASH | NAGAD
   trxId     String

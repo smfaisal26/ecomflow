@@ -59,11 +59,8 @@ export default async function Settings({ searchParams }) {
       <form action={saveSettings} className="card">
         <input type="hidden" name="section" value="sms" />
         <h3>💬 অটো SMS</h3>
-        <div className="grid g3">
-          <div><label>SMS প্রোভাইডার</label>
-            <select name="smsProvider" defaultValue={s.smsProvider}><option value="TEST">Test (শুধু লগ)</option><option value="BULKSMSBD">BulkSMSBD</option></select></div>
-          <F s={s} name="smsApiKey" label="API Key" type="password" /><F s={s} name="smsSenderId" label="Sender ID" />
-        </div>
+        <p>SMS ব্যালেন্স: <b>{s.smsBalance}</b>টি · <a href="/billing">SMS কিনুন</a></p>
+        <p className="mute">বাংলায় ৭০ অক্ষর পর্যন্ত ১টি SMS। এর বেশি হলে প্রতি ৬৭ অক্ষরে ১টি করে কাটা হবে।</p>
         <Chk s={s} name="smsOnPlaced" label="অর্ডার আসলে SMS" />
         <label>টেমপ্লেট: অর্ডার পেয়েছি</label><textarea name="tplPlaced" defaultValue={s.tplPlaced} />
         <Chk s={s} name="smsOnConfirmed" label="কনফার্ম হলে SMS" />

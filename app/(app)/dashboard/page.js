@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
-import { activePlan, monthStart, PLANS } from "@/lib/plans";
+import { storePackage, monthStart } from "@/lib/plans";
 import { Status, Risk, tk, dt } from "@/components/ui";
 export const dynamic = "force-dynamic";
 export default async function Dashboard() {
@@ -17,7 +17,7 @@ export default async function Dashboard() {
   const c = Object.fromEntries(byStatus.map((x) => [x.status, x._count]));
   const delivered = c.DELIVERED || 0, returned = c.RETURNED || 0;
   const rate = delivered + returned ? Math.round((delivered / (delivered + returned)) * 100) : 0;
-  const plan = PLANS[activePlan(u.store)];
+  const plan = await storePackage(u.store);
   return (
     <>
       <div className="top"><h1>ড্যাশবোর্ড</h1><Link className="btn" href="/orders/new">+ নতুন অর্ডার</Link></div>
@@ -28,9 +28,9 @@ export default async function Dashboard() {
         <div className="card stat"><div className="n">{tk(revenue._sum.codAmount)}</div><div className="l">ডেলিভারড সেল</div></div>
       </div>
       <div className="grid g3">
-        <div className="card stat"><div className="n">{monthCount} / {plan.orders}</div><div className="l">এই মাসের অর্ডার ({plan.name} প্ল্যান)</div></div>
+        <div className="card stat"><div className="n">{monthCount} / {plan.orderLimit}</div><div className="l">এই মাসের অর্ডার ({plan.name} প্যাকেজ)</div></div>
         <div className="card stat"><div className="n">{c.HOLD || 0}</div><div className="l">ঝুঁকিপূর্ণ বলে হোল্ডে</div></div>
-        <div className="card stat"><div className="n">{smsCount}</div><div className="l">এই মাসে SMS</div></div>
+        <div className="card stat"><div className="n">{u.store.smsBalance}</div><div className="l">SMS ব্যালেন্স · এই মাসে পাঠানো {smsCount}</div></div>
       </div>
       <div className="card">
         <h3>সাম্প্রতিক অর্ডার</h3>
