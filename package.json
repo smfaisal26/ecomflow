@@ -8,7 +8,8 @@
     "start": "node server.js",
     "db:push": "prisma db push",
     "postinstall": "node node_modules/prisma/build/index.js generate || exit 0",
-    "promote-admin": "node scripts/promote-admin.js"
+    "promote-admin": "node scripts/promote-admin.js",
+    "restart-app": "node scripts/restart-app.js"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",
