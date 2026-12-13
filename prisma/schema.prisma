@@ -1,0 +1,118 @@
+generator client {
+  provider      = "prisma-client-js"
+  // Linux engines for cPanel/CloudLinux and Ubuntu servers
+  binaryTargets = ["native", "rhel-openssl-1.0.x", "rhel-openssl-1.1.x", "rhel-openssl-3.0.x", "debian-openssl-1.1.x", "debian-openssl-3.0.x"]
+}
+
+// Local/VPS: sqlite. For Postgres change provider to "postgresql" and DATABASE_URL.
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Store {
+  id             String    @id @default(cuid())
+  name           String
+  phone          String?
+  plan           String    @default("FREE") // FREE | STARTER | PRO
+  planExpiresAt  DateTime?
+  apiKey         String    @unique
+  orderSeq       Int       @default(1000)
+  // courier
+  defaultCourier String    @default("TEST") // TEST | STEADFAST | PATHAO | REDX
+  steadfastKey   String?
+  steadfastSecret String?
+  pathaoClientId String?
+  pathaoClientSecret String?
+  pathaoUsername String?
+  pathaoPassword String?
+  pathaoStoreId  String?
+  pathaoToken    String?
+  pathaoTokenExp DateTime?
+  redxToken      String?
+  redxAreaId     String?
+  redxAreaName   String?
+  // sms
+  smsProvider    String    @default("TEST") // TEST | BULKSMSBD
+  smsApiKey      String?
+  smsSenderId    String?
+  smsOnPlaced    Boolean   @default(true)
+  smsOnConfirmed Boolean   @default(true)
+  smsOnShipped   Boolean   @default(true)
+  tplPlaced      String    @default("প্রিয় {name}, {store}-এ আপনার অর্ডার #{orderNo} পেয়েছি। মোট {amount} টাকা। শীঘ্রই কনফার্ম করা হবে।")
+  tplConfirmed   String    @default("প্রিয় {name}, আপনার অর্ডার #{orderNo} কনফার্ম হয়েছে। ধন্যবাদ - {store}")
+  tplShipped     String    @default("আপনার অর্ডার #{orderNo} কুরিয়ারে পাঠানো হয়েছে। ট্র্যাকিং: {tracking}। COD: {amount} টাকা - {store}")
+  // fraud
+  autoHoldRisky  Boolean   @default(true)
+  createdAt      DateTime  @default(now())
+  users          User[]
+  orders         Order[]
+  smsLogs        SmsLog[]
+  payments       PaymentRequest[]
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  role         String   @default("OWNER") // OWNER | STAFF
+  isSuperAdmin Boolean  @default(false)
+  storeId      String
+  store        Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  createdAt    DateTime @default(now())
+}
+
+model Order {
+  id             String   @id @default(cuid())
+  storeId        String
+  store          Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  orderNo        Int
+  customerName   String
+  phone          String
+  address        String
+  items          String   // free text, e.g. "T-shirt x2"
+  totalAmount    Float
+  codAmount      Float
+  note           String?
+  source         String   @default("MANUAL") // MANUAL | API | WEBSITE
+  status         String   @default("PENDING") // PENDING | HOLD | CONFIRMED | CANCELLED | SHIPPED | DELIVERED | RETURNED
+  riskLevel      String?  // LOW | MEDIUM | HIGH | NEW
+  courier        String?
+  consignmentId  String?
+  trackingCode   String?
+  courierStatus  String?
+  courierError   String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  smsLogs        SmsLog[]
+
+  @@unique([storeId, orderNo])
+  @@index([phone])
+  @@index([storeId, status])
+}
+
+model SmsLog {
+  id        String   @id @default(cuid())
+  storeId   String
+  store     Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  orderId   String?
+  order     Order?   @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  phone     String
+  message   String
+  status    String   // SENT | FAILED | TEST
+  response  String?
+  createdAt DateTime @default(now())
+}
+
+model PaymentRequest {
+  id        String   @id @default(cuid())
+  storeId   String
+  store     Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  plan      String
+  amount    Float
+  method    String   // BKASH | NAGAD
+  trxId     String
+  status    String   @default("PENDING") // PENDING | APPROVED | REJECTED
+  createdAt DateTime @default(now())
+}
