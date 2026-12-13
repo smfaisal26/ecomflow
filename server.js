@@ -43,7 +43,23 @@ const { createServer } = require("http");
 const next = require("next");
 const app = next({ dev: false, dir: __dirname });
 const handle = app.getRequestHandler();
-app.prepare().then(() => {
+// Make sure the SUPER_ADMIN_EMAIL account (if it exists) is a super admin
+async function promoteSuperAdmin() {
+  const email = String(process.env.SUPER_ADMIN_EMAIL || "").trim().toLowerCase();
+  if (!email) return console.error("SUPER_ADMIN_EMAIL not set");
+  const { PrismaClient } = require("@prisma/client");
+  const db = new PrismaClient();
+  try {
+    const r = await db.user.updateMany({ where: { email }, data: { isSuperAdmin: true } });
+    console.error(`Super admin ${email}: ${r.count} account(s) updated`);
+  } catch (e) {
+    console.error("Super admin update failed:", e.message);
+  } finally {
+    await db.$disconnect();
+  }
+}
+
+promoteSuperAdmin().then(() => app.prepare()).then(() => {
   createServer((req, res) => handle(req, res)).listen(process.env.PORT || 3000, () => {
     console.log("EcomFlow running on port " + (process.env.PORT || 3000));
   });
