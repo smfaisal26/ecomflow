@@ -7,6 +7,9 @@ const path = require("path");
 const crypto = require("crypto");
 const { execFileSync } = require("child_process");
 
+// Settings such as SUPER_ADMIN_EMAIL / PAYMENT_BKASH_NUMBER from .env next to this file
+try { process.loadEnvFile(path.join(__dirname, ".env")); } catch {}
+
 const DATA_DIR = path.resolve(process.env.DATA_DIR || path.join(__dirname, "..", "ecomflow-data"));
 fs.mkdirSync(DATA_DIR, { recursive: true });
 
