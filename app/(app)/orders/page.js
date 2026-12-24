@@ -36,13 +36,13 @@ export default async function Orders({ searchParams }) {
           <button className="btn sm sec" name="action" value="sync">🔄 স্ট্যাটাস আপডেট</button>
           <button className="btn sm bad" name="action" value="cancel">✕ ক্যানসেল</button>
         </div>
-        <table><thead><tr><th></th><th>#</th><th>কাস্টমার</th><th>পণ্য</th><th>COD</th><th>ঝুঁকি</th><th>স্ট্যাটাস</th><th>কুরিয়ার</th><th>সময়</th></tr></thead>
+        <table><thead><tr><th></th><th>#</th><th>কাস্টমার</th><th>পণ্য</th><th>মোট টাকা</th><th>COD</th><th>ঝুঁকি</th><th>স্ট্যাটাস</th><th>কুরিয়ার</th><th>সময়</th></tr></thead>
           <tbody>{orders.map((o) => (
             <tr key={o.id}>
               <td><input type="checkbox" name="ids" value={o.id} style={{ width: "auto" }} /></td>
               <td><Link href={`/orders/${o.id}`}>#{o.orderNo}</Link><div className="mute">{o.source}</div></td>
               <td>{o.customerName}<div className="mute">{o.phone}</div></td>
-              <td className="mute">{o.items}</td><td>{tk(o.codAmount)}</td>
+              <td className="mute">{o.items}</td><td><b>{tk(o.totalAmount)}</b></td><td>{tk(o.codAmount)}</td>
               <td><Risk r={o.riskLevel} /></td><td><Status s={o.status} /></td>
               <td className="mute">{o.courier ? `${COURIER_NAMES[o.courier]} · ${o.courierStatus || ""}` : "-"}</td>
               <td className="mute">{dt(o.createdAt)}</td>
