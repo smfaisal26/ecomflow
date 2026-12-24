@@ -33,3 +33,10 @@ nav.pub{display:flex;justify-content:space-between;align-items:center;max-width:
 @media(max-width:800px){.shell{grid-template-columns:1fr;grid-template-rows:auto 1fr}.side{position:sticky;top:0;z-index:20;height:auto;padding:.6rem .6rem}
 .side .logo{padding:0 .4rem}.dots{display:block}.navlinks{display:none;padding-top:.6rem}.side.open .navlinks{display:block}
 .side.open{max-height:100vh;overflow-y:auto}.hero h1{font-size:1.8rem}.g4,.g3,.g2{grid-template-columns:1fr 1fr}main{padding:1rem}table{font-size:.85rem}}
+/* Dashboard colours: solid cards for money, tinted cards for counts. Tints match the status badges. */
+.stat.c{position:relative;border-color:transparent;padding-right:3.6rem}.stat .i{position:absolute;right:1rem;top:1rem;width:2.3rem;height:2.3rem;border-radius:10px;display:grid;place-items:center;font-size:1.15rem;background:#fff}
+.stat.solid .n,.stat.solid .l{color:#fff}.stat.solid .n{font-size:2rem}.stat.solid .i{background:rgba(255,255,255,.2)}
+.s-indigo{background:#4f46e5}.s-teal{background:#0f766e}.s-pink{background:#be185d}
+.stat.t .l{color:#374151}.t-amber{background:#fef3c7}.t-amber .n{color:#92400e}.t-violet{background:#ede9fe}.t-violet .n{color:#5b21b6}.t-green{background:#d1fae5}.t-green .n{color:#065f46}.t-lime{background:#ecfccb}.t-lime .n{color:#3f6212}.t-sky{background:#e0f2fe}.t-sky .n{color:#075985}.t-red{background:#fee2e2}.t-red .n{color:#991b1b}.t-pink{background:#fce7f3}.t-pink .n{color:#9d174d}
+.recent{border-top:4px solid var(--brand)}.recent th{background:var(--brand2);color:#3730a3}.recent tbody tr:hover{background:#f8fafc}
+@media(max-width:800px){.wide1>:first-child{grid-column:1/-1}.stat.c{padding:.9rem;margin-bottom:0}.grid:has(>.stat.c){margin-bottom:1rem}.stat .i{position:static;margin-bottom:.5rem}.stat.solid .n{font-size:1.6rem}}

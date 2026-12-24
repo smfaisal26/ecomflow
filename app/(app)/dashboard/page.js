@@ -27,23 +27,23 @@ export default async function Dashboard() {
   return (
     <>
       <div className="top"><h1>ড্যাশবোর্ড</h1><Link className="btn" href="/orders/new">+ নতুন অর্ডার</Link></div>
-      <div className="grid g3">
-        {[["আজকের অর্ডার ভ্যালু", today], ["এই মাসের অর্ডার ভ্যালু", month], ["সর্বমোট অর্ডার ভ্যালু", all]].map(([label, x]) => (
-          <div key={label} className="card stat"><div className="n">{tk(x._sum.totalAmount)}</div><div className="l">{label} · {x._count}টি অর্ডার (ক্যানসেল বাদে)</div></div>
+      <div className="grid g3 wide1">
+        {[["আজকের অর্ডার ভ্যালু", today, "indigo", "💰"], ["এই মাসের অর্ডার ভ্যালু", month, "teal", "📅"], ["সর্বমোট অর্ডার ভ্যালু", all, "pink", "🏆"]].map(([label, x, color, icon]) => (
+          <div key={label} className={`card stat c solid s-${color}`}><div className="i">{icon}</div><div className="n">{tk(x._sum.totalAmount)}</div><div className="l">{label} · {x._count}টি অর্ডার (ক্যানসেল বাদে)</div></div>
         ))}
       </div>
       <div className="grid g4">
-        <div className="card stat"><div className="n">{(c.PENDING || 0) + (c.HOLD || 0)}</div><div className="l">কনফার্মের অপেক্ষায় · {tk((v.PENDING || 0) + (v.HOLD || 0))}</div></div>
-        <div className="card stat"><div className="n">{c.SHIPPED || 0}</div><div className="l">কুরিয়ারে আছে · {tk(v.SHIPPED)}</div></div>
-        <div className="card stat"><div className="n">{rate}%</div><div className="l">ডেলিভারি সাকসেস রেট</div></div>
-        <div className="card stat"><div className="n">{tk(v.DELIVERED)}</div><div className="l">ডেলিভারড সেল</div></div>
+        <div className="card stat c t t-amber"><div className="i">⏳</div><div className="n">{(c.PENDING || 0) + (c.HOLD || 0)}</div><div className="l">কনফার্মের অপেক্ষায় · {tk((v.PENDING || 0) + (v.HOLD || 0))}</div></div>
+        <div className="card stat c t t-violet"><div className="i">🚚</div><div className="n">{c.SHIPPED || 0}</div><div className="l">কুরিয়ারে আছে · {tk(v.SHIPPED)}</div></div>
+        <div className="card stat c t t-green"><div className="i">✅</div><div className="n">{rate}%</div><div className="l">ডেলিভারি সাকসেস রেট</div></div>
+        <div className="card stat c t t-lime"><div className="i">💵</div><div className="n">{tk(v.DELIVERED)}</div><div className="l">ডেলিভারড সেল</div></div>
       </div>
-      <div className="grid g3">
-        <div className="card stat"><div className="n">{monthCount} / {plan.orderLimit}</div><div className="l">এই মাসের অর্ডার ({plan.name} প্যাকেজ)</div></div>
-        <div className="card stat"><div className="n">{c.HOLD || 0}</div><div className="l">ঝুঁকিপূর্ণ বলে হোল্ডে · {tk(v.HOLD)}</div></div>
-        <div className="card stat"><div className="n">{u.store.smsBalance}</div><div className="l">SMS ব্যালেন্স · এই মাসে পাঠানো {smsCount}</div></div>
+      <div className="grid g3 wide1">
+        <div className="card stat c t t-sky"><div className="i">📦</div><div className="n">{monthCount} / {plan.orderLimit}</div><div className="l">এই মাসের অর্ডার ({plan.name} প্যাকেজ)</div></div>
+        <div className="card stat c t t-red"><div className="i">⚠️</div><div className="n">{c.HOLD || 0}</div><div className="l">ঝুঁকিপূর্ণ বলে হোল্ডে · {tk(v.HOLD)}</div></div>
+        <div className="card stat c t t-pink"><div className="i">💬</div><div className="n">{u.store.smsBalance}</div><div className="l">SMS ব্যালেন্স · এই মাসে পাঠানো {smsCount}</div></div>
       </div>
-      <div className="card">
+      <div className="card recent">
         <h3>সাম্প্রতিক অর্ডার</h3>
         <table><thead><tr><th>#</th><th>কাস্টমার</th><th>মোট টাকা</th><th>COD</th><th>ঝুঁকি</th><th>স্ট্যাটাস</th><th>সময়</th></tr></thead>
           <tbody>{recent.map((o) => (
