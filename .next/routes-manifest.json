@@ -62,6 +62,12 @@
       "namedRegex": "^/admin/companies(?:/)?$"
     },
     {
+      "page": "/admin/fraud",
+      "regex": "^/admin/fraud(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/admin/fraud(?:/)?$"
+    },
+    {
       "page": "/admin/packages",
       "regex": "^/admin/packages(?:/)?$",
       "routeKeys": {},

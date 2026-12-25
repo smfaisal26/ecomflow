@@ -1,4 +1,4 @@
-// File: C:\Users\FLS\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\scratch-workspaces\b1df348b-9d0b-408c-acef-059ca14165b1\3bb19a1f-627b-4d2b-8da8-370e84d760e0\scratch-2026-12-12-5f445b\app\app\(admin)\admin\companies\[id]\page.js
+// File: /home/user/ecomflow/app/(admin)/admin/companies/[id]/page.js
 import * as entry from '../../../../../../../app/(admin)/admin/companies/[id]/page.js'
 import type { ResolvingMetadata, ResolvingViewport } from 'next/dist/lib/metadata/types/metadata-interface.js'
 
