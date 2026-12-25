@@ -99,7 +99,7 @@
         "transform": "lodash/{{member}}"
       }
     },
-    "outputFileTracingRoot": "/home/user/ecomflow",
+    "outputFileTracingRoot": "/root/ecomflow",
     "experimental": {
       "useSkewCookie": false,
       "cacheLife": {
@@ -288,10 +288,10 @@
     "bundlePagesRouterDependencies": false,
     "configFileName": "next.config.mjs",
     "turbopack": {
-      "root": "/home/user/ecomflow"
+      "root": "/root/ecomflow"
     }
   },
-  "appDir": "/home/user/ecomflow",
+  "appDir": "/root/ecomflow",
   "relativeAppDir": "",
   "files": [
     ".next/routes-manifest.json",

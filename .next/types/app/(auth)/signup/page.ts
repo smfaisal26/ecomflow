@@ -1,4 +1,4 @@
-// File: /home/user/ecomflow/app/(auth)/signup/page.js
+// File: /root/ecomflow/app/(auth)/signup/page.js
 import * as entry from '../../../../../app/(auth)/signup/page.js'
 import type { ResolvingMetadata, ResolvingViewport } from 'next/dist/lib/metadata/types/metadata-interface.js'
 

@@ -1,4 +1,4 @@
-// File: /home/user/ecomflow/app/api/t/[store]/event/route.js
+// File: /root/ecomflow/app/api/t/[store]/event/route.js
 import * as entry from '../../../../../../../app/api/t/[store]/event/route.js'
 import type { NextRequest } from 'next/server.js'
 

@@ -1,4 +1,4 @@
-// File: /home/user/ecomflow/app/layout.js
+// File: /root/ecomflow/app/layout.js
 import * as entry from '../../../app/layout.js'
 import type { ResolvingMetadata, ResolvingViewport } from 'next/dist/lib/metadata/types/metadata-interface.js'
 
