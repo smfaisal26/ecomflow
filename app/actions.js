@@ -10,6 +10,7 @@ import { bookParcel, syncParcel, COURIERS } from "@/lib/couriers";
 import { notifyOrder } from "@/lib/sms";
 import { storePackage } from "@/lib/plans";
 import { getPlatform } from "@/lib/platform";
+import { trackPurchase } from "@/lib/tracking";
 
 const back = (path, key, msg) => redirect(`${path}${path.includes("?") ? "&" : "?"}${key}=${encodeURIComponent(msg)}`);
 // Only same-site paths, so a crafted form cannot redirect to another website
@@ -101,7 +102,10 @@ export async function setStatus(fd) {
   const status = String(fd.get("status"));
   if (!ALLOWED.includes(status)) return;
   const updated = await db.order.update({ where: { id: o.id }, data: { status } });
-  if (status === "CONFIRMED" && o.status !== "CONFIRMED") await notifyOrder(store, updated, "confirmed");
+  if (status === "CONFIRMED" && o.status !== "CONFIRMED") {
+    await notifyOrder(store, updated, "confirmed");
+    trackPurchase(store, updated, "CONFIRMED");
+  }
   revalidatePath(`/orders/${o.id}`);
 }
 
@@ -136,7 +140,7 @@ export async function bulkAction(fd) {
     try {
       if (action === "confirm" && ["PENDING", "HOLD"].includes(o.status)) {
         const up = await db.order.update({ where: { id: o.id }, data: { status: "CONFIRMED" } });
-        await notifyOrder(u.store, up, "confirmed"); ok++;
+        await notifyOrder(u.store, up, "confirmed"); trackPurchase(u.store, up, "CONFIRMED"); ok++;
       } else if (action === "cancel" && !["SHIPPED", "DELIVERED"].includes(o.status)) {
         await db.order.update({ where: { id: o.id }, data: { status: "CANCELLED" } }); ok++;
       } else if (action === "courier" && o.status === "CONFIRMED" && !o.consignmentId) {

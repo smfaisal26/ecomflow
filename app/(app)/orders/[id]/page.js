@@ -6,6 +6,7 @@ import { fraudCheck } from "@/lib/fraud";
 import { COURIER_NAMES } from "@/lib/couriers";
 import { setStatus, sendToCourier, syncOrder } from "@/app/actions";
 import { Status, Risk, Flash, tk, dt } from "@/components/ui";
+import { CAPI_LABEL } from "@/lib/tracking";
 import FraudCard from "@/components/FraudCard";
 export const dynamic = "force-dynamic";
 export default async function OrderPage({ params, searchParams }) {
@@ -31,6 +32,7 @@ export default async function OrderPage({ params, searchParams }) {
           <p>পণ্য: {o.items || "-"}<br />মোট: {tk(o.totalAmount)} · COD: <b>{tk(o.codAmount)}</b></p>
           {o.note && <p className="mute">নোট: {o.note}</p>}
           <p className="mute">সোর্স: {o.source} · {dt(o.createdAt)}</p>
+          {o.capiStatus && <p className="mute">Meta Purchase ইভেন্ট: <b>{CAPI_LABEL[o.capiStatus]}</b>{o.capiError && ` (${o.capiError})`}</p>}
           <div className="row">
             {["PENDING", "HOLD"].includes(o.status) && <St s="CONFIRMED" label="✓ কনফার্ম" cls="ok" />}
             {o.status === "PENDING" && <St s="HOLD" label="হোল্ড" />}

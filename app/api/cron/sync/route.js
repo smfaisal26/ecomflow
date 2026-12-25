@@ -1,6 +1,7 @@
 // Call every 30-60 min from a cron job: GET /api/cron/sync?secret=CRON_SECRET
 import { db } from "@/lib/db";
 import { syncParcel } from "@/lib/couriers";
+import { retryPurchases } from "@/lib/tracking";
 export const dynamic = "force-dynamic";
 export async function GET(req) {
   if (!process.env.CRON_SECRET || new URL(req.url).searchParams.get("secret") !== process.env.CRON_SECRET)
@@ -10,5 +11,6 @@ export async function GET(req) {
   for (const o of orders) { try { await syncParcel(o.store, o); ok++; } catch { fail++; } }
   // Do not keep customers' courier history longer than needed
   await db.courierCheck.deleteMany({ where: { checkedAt: { lt: new Date(Date.now() - 30 * 86400000) } } });
-  return Response.json({ ok: true, synced: ok, failed: fail });
+  const tracking = await retryPurchases();
+  return Response.json({ ok: true, synced: ok, failed: fail, tracking });
 }

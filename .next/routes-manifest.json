@@ -28,6 +28,22 @@
       "namedRegex": "^/admin/companies/(?<nxtPid>[^/]+?)(?:/)?$"
     },
     {
+      "page": "/api/t/[store]/event",
+      "regex": "^/api/t/([^/]+?)/event(?:/)?$",
+      "routeKeys": {
+        "nxtPstore": "nxtPstore"
+      },
+      "namedRegex": "^/api/t/(?<nxtPstore>[^/]+?)/event(?:/)?$"
+    },
+    {
+      "page": "/api/t/[store]/pixel.js",
+      "regex": "^/api/t/([^/]+?)/pixel\\.js(?:/)?$",
+      "routeKeys": {
+        "nxtPstore": "nxtPstore"
+      },
+      "namedRegex": "^/api/t/(?<nxtPstore>[^/]+?)/pixel\\.js(?:/)?$"
+    },
+    {
       "page": "/orders/[id]",
       "regex": "^/orders/([^/]+?)(?:/)?$",
       "routeKeys": {
@@ -132,6 +148,12 @@
       "regex": "^/signup(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/signup(?:/)?$"
+    },
+    {
+      "page": "/tracking",
+      "regex": "^/tracking(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/tracking(?:/)?$"
     }
   ],
   "dataRoutes": [],

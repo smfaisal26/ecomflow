@@ -17,7 +17,7 @@ export async function POST(req) {
   body.totalAmount ??= body.total ?? body.amount;
   try {
     const o = await createOrder(store, body, body.source === "WEBSITE" ? "WEBSITE" : "API");
-    return json({ ok: true, orderNo: o.orderNo, id: o.id, status: o.status, risk: o.riskLevel }, 201);
+    return json({ ok: true, orderNo: o.orderNo, id: o.id, status: o.status, risk: o.riskLevel, eventId: o.eventId }, 201);
   } catch (e) {
     return json({ ok: false, error: e.message }, 400);
   }
