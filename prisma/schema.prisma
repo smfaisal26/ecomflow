@@ -46,6 +46,12 @@ model Store {
   tplShipped     String    @default("আপনার অর্ডার #{orderNo} কুরিয়ারে পাঠানো হয়েছে। ট্র্যাকিং: {tracking}। COD: {amount} টাকা - {store}")
   // fraud
   autoHoldRisky  Boolean   @default(true)
+  // Meta pixel + Conversions API (each company uses its own)
+  trackingOn     Boolean   @default(false)
+  metaPixelId    String?
+  metaCapiToken  String?
+  metaTestCode   String? // used only by the test button
+  metaPurchaseOn String    @default("PLACED") // PLACED | CONFIRMED
   createdAt      DateTime  @default(now())
   users          User[]
   orders         Order[]
@@ -131,10 +137,21 @@ model Order {
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
   smsLogs        SmsLog[]
+  // ad tracking: who the buyer's browser was, and the Purchase event sent to Meta
+  eventId        String?
+  fbp            String?
+  fbc            String?
+  clientIp       String?
+  userAgent      String?
+  sourceUrl      String?
+  capiStatus     String?  // SENDING | SENT | FAILED | SKIPPED
+  capiError      String?
+  capiAt         DateTime? // time of the Purchase event, kept the same for retries
 
   @@unique([storeId, orderNo])
   @@index([phone])
   @@index([storeId, status])
+  @@index([capiStatus, capiAt])
 }
 
 model SmsLog {

@@ -15,6 +15,7 @@ export default async function AppLayout({ children }) {
         <Link href="/orders">📦 অর্ডার</Link>
         <Link href="/orders/new">➕ নতুন অর্ডার</Link>
         <Link href="/fraud">🛡️ ফ্রড চেক</Link>
+        <Link href="/tracking">📈 পিক্সেল ও ট্র্যাকিং</Link>
         <Link href="/settings">⚙️ সেটিংস</Link>
         <Link href="/billing">💳 প্যাকেজ ও SMS</Link>
         <div className="store">
