@@ -9,6 +9,8 @@ export async function GET(req) {
   const orders = await db.order.findMany({ where: { status: "SHIPPED", consignmentId: { not: null } }, include: { store: true }, take: 500 });
   let ok = 0, fail = 0;
   for (const o of orders) { try { await syncParcel(o.store, o); ok++; } catch { fail++; } }
+  // Do not keep customers' courier history longer than needed
+  await db.courierCheck.deleteMany({ where: { checkedAt: { lt: new Date(Date.now() - 30 * 86400000) } } });
   const tracking = await retryPurchases();
   return Response.json({ ok: true, synced: ok, failed: fail, tracking });
 }

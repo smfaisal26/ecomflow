@@ -14,7 +14,7 @@ export default async function OrderPage({ params, searchParams }) {
   const u = await requireUser();
   const o = await db.order.findFirst({ where: { id, storeId: u.storeId }, include: { smsLogs: { orderBy: { createdAt: "desc" } } } });
   if (!o) notFound();
-  const risk = await fraudCheck(o.phone, o.id);
+  const risk = await fraudCheck(o.phone, { excludeOrderId: o.id });
   const St = ({ s, label, cls = "sec" }) => (
     <form action={setStatus}><input type="hidden" name="id" value={o.id} /><input type="hidden" name="status" value={s} /><button className={`btn sm ${cls}`}>{label}</button></form>
   );

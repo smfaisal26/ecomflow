@@ -17,6 +17,7 @@ export default async function AdminLayout({ children }) {
         <Link href="/admin/companies">🏢 কোম্পানি</Link>
         <Link href="/admin/packages">📦 সাবস্ক্রিপশন প্যাকেজ</Link>
         <Link href="/admin/requests">🔔 রিকোয়েস্ট {pending > 0 && <span className="badge r-HIGH">{pending}</span>}</Link>
+        <Link href="/admin/fraud">🛡️ ফ্রড চেক API</Link>
         <Link href="/admin/settings">⚙️ SMS API ও পেমেন্ট</Link>
         <div className="store">
           সুপার অ্যাডমিন<br />{u.email}
