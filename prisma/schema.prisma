@@ -82,6 +82,29 @@ model PlatformSetting {
   bkashNumber  String?
   nagadNumber  String?
   allowSignup  Boolean @default(true)
+  // Courier accounts used ONLY to check customers' delivery history, for every company (never for booking)
+  fraudSteadfastOn     Boolean @default(false)
+  fraudSteadfastKey    String?
+  fraudSteadfastSecret String?
+  fraudPathaoOn        Boolean @default(false)
+  fraudPathaoUser      String?
+  fraudPathaoPass      String?
+  fraudRedxOn          Boolean @default(false)
+  fraudRedxPhone       String?
+  fraudRedxPass        String?
+  fraudDailyLimit      Int     @default(20) // new numbers one company can check per 24 hours
+}
+
+// Saved courier answers, shared by all companies
+model CourierCheck {
+  phone     String
+  courier   String   // STEADFAST | PATHAO | REDX
+  data      String   // JSON from lib/courier-fraud.js
+  storeId   String   // company whose lookup fetched it (for the daily limit)
+  checkedAt DateTime @default(now())
+
+  @@id([phone, courier])
+  @@index([storeId, checkedAt])
 }
 
 model SmsRequest {

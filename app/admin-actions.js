@@ -7,6 +7,7 @@ import { db } from "@/lib/db";
 import { requireSuperAdmin } from "@/lib/auth";
 import { gatewayUrl, callGateway, smsReady } from "@/lib/sms";
 import { normalizePhone, isValidBdPhone } from "@/lib/phone";
+import { FRAUD_COURIERS, readyCouriers, askCourier, resetCourierFraud } from "@/lib/courier-fraud";
 
 const back = (path, key, msg) => redirect(`${path}${path.includes("?") ? "&" : "?"}${key}=${encodeURIComponent(msg)}`);
 const str = (fd, k) => String(fd.get(k) ?? "").trim();
@@ -121,6 +122,39 @@ export async function sendTestSms(fd) {
   if (!isValidBdPhone(phone)) back("/admin/settings", "err", "সঠিক মোবাইল নম্বর দিন (01XXXXXXXXX)");
   const { ok, response } = await callGateway(p, phone, str(fd, "message") || "EcomFlow test SMS");
   back("/admin/settings", ok ? "ok" : "err", (ok ? "টেস্ট SMS পাঠানো হয়েছে। " : "টেস্ট SMS ব্যর্থ। ") + response.slice(0, 250));
+}
+
+/* ---------- courier fraud check ---------- */
+export async function saveFraudApi(fd) {
+  await requireSuperAdmin();
+  const data = {
+    fraudSteadfastOn: fd.get("fraudSteadfastOn") === "on", fraudPathaoOn: fd.get("fraudPathaoOn") === "on", fraudRedxOn: fd.get("fraudRedxOn") === "on",
+    fraudPathaoUser: str(fd, "fraudPathaoUser") || null, fraudRedxPhone: normalizePhone(str(fd, "fraudRedxPhone")) || null,
+    fraudDailyLimit: Math.max(0, Math.trunc(num(fd, "fraudDailyLimit", 20))),
+  };
+  // Saved secrets are never sent to the browser; an empty box means "keep the old one"
+  for (const k of ["fraudSteadfastKey", "fraudSteadfastSecret", "fraudPathaoPass", "fraudRedxPass"]) if (str(fd, k)) data[k] = str(fd, k);
+  const p = await db.platformSetting.upsert({ where: { id: "main" }, update: data, create: { id: "main", ...data } });
+  resetCourierFraud();
+  const incomplete = Object.entries({ STEADFAST: p.fraudSteadfastOn, PATHAO: p.fraudPathaoOn, REDX: p.fraudRedxOn })
+    .filter(([k, on]) => on && !FRAUD_COURIERS[k].ready(p)).map(([k]) => FRAUD_COURIERS[k].name);
+  if (incomplete.length) back("/admin/fraud", "err", `সেভ হয়েছে, কিন্তু ${incomplete.join(", ")}-এর সব ঘর পূরণ হয়নি, তাই চালু হয়নি`);
+  back("/admin/fraud", "ok", "সেভ হয়েছে। সব কোম্পানির ফ্রড চেকে এখন থেকে এই সেটিংস কাজ করবে।");
+}
+
+// Ask every active courier about one number and show the exact answer or error
+export async function testFraudApi(fd) {
+  await requireSuperAdmin();
+  const p = await db.platformSetting.findUnique({ where: { id: "main" } });
+  const active = p ? readyCouriers(p) : [];
+  if (!active.length) back("/admin/fraud", "err", "আগে অন্তত একটি কুরিয়ার চালু করে সেভ করুন");
+  const phone = normalizePhone(str(fd, "phone"));
+  if (!isValidBdPhone(phone)) back("/admin/fraud", "err", "সঠিক মোবাইল নম্বর দিন (01XXXXXXXXX)");
+  resetCourierFraud();
+  const res = await Promise.all(active.map((c) => askCourier(p, c, phone)));
+  const line = (r) => r.error ? `❌ ${r.name}: ${r.error}`
+    : `✅ ${r.name}: ${r.total === 0 ? "রেকর্ড নেই" : [r.total !== null ? `${r.total}টি পার্সেল` : r.range && `${r.range}টি পার্সেল`, r.rate !== null && `সাকসেস ${r.rate}%`, r.rating].filter(Boolean).join(", ")}`;
+  back("/admin/fraud", res.some((r) => r.error) ? "err" : "ok", res.map(line).join(" · "));
 }
 
 /* ---------- requests ---------- */
